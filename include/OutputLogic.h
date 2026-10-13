@@ -39,7 +39,7 @@ namespace Outputs
 	
 	void OnControl(uint8_t port, uint8_t id, uint8_t state)
 	{
-		DrakePin::LevelD_t new_state = (state == PowerOutBase::STATE_ON) ? DrakePin::Low : DrakePin::High;
+		DrakePin::LevelD_t new_state = (state == PowerOutBase::STATE_ON) ? DrakePin::High : DrakePin::Low;
 		pinsd[id].Write(new_state);
 	}
 	
