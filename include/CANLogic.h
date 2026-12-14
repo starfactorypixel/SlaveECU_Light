@@ -2,7 +2,7 @@
 #include <CANLibrary.h>
 #include <CanObj/CanBlockInfo.hpp>
 #include <CanObj/CanBlockCfg.hpp>
-#include "CanObj/CanLightCtrl.hpp"
+#include "CanObj/CanLight.hpp"
 #include "CANFunc.h"
 #include <DrakePinD.hpp>
 
@@ -12,23 +12,22 @@ extern bool HAL_CAN_Send(can_object_id_t id, uint8_t *data, uint8_t length);
 namespace CANLib
 {
 	static constexpr uint8_t CFG_CANObjectsCount = 10;
-	static constexpr uint16_t CAN_BASE_ID = 0x01C0;
 	
 	DrakePinD can_rs({GPIOA, GPIO_PIN_15}, DrakePin::OutputOpenDrain, DrakePin::High);
 	
 	CANManager<CFG_CANObjectsCount> can_manager(&HAL_CAN_Send, &HAL_GetTick, &OnInterruptCtrl);
 	
-	CanBlockInfo obj_block_info(CAN_BASE_ID+0, OnStaticInfoReq, OnDynamicInfoReq);
-	CanBlockCfg obj_block_cfg(CAN_BASE_ID+1, OnCfgSaveReset, block_cfg_table, block_cfg_table_count);
+	CanBlockInfo obj_block_info(OnStaticInfoReq, OnDynamicInfoReq);
+	CanBlockCfg obj_block_cfg(OnCfgSaveReset, block_cfg_table, block_cfg_table_count);
 	
-	CanLightCtrl obj_side_beam(CAN_BASE_ID+4, Outputs::LIGHT_SIDEBEAM);
-	CanLightCtrl obj_low_brake_beam(CAN_BASE_ID+5, Outputs::LIGHT_LOW_BRAKE_BEAM);
-	CanLightCtrl obj_high_reverse_beam(CAN_BASE_ID+6, Outputs::LIGHT_HIGH_REVERSE_BEAM);
-	CanLightCtrl obj_left_indicator(CAN_BASE_ID+7, Outputs::LIGHT_LEFT_INDICATOR);
-	CanLightCtrl obj_right_indicator(CAN_BASE_ID+8, Outputs::LIGHT_RIGHT_INDICATOR);
-	CanLightCtrl obj_hazard_beam(CAN_BASE_ID+9, Outputs::LIGHT_HAZARD_BEAM);
-	CanLightCtrl obj_custom_beam(CAN_BASE_ID+10, Outputs::LIGHT_CUSTOM_BEAM);
-	//CANObject<uint8_t,  1> obj_led_control(CFG_CANFirstId + 11);			// Управление WS2812
+	CanLight obj_side_beam(Outputs::LIGHT_SIDEBEAM);
+	CanLight obj_low_brake_beam(Outputs::LIGHT_LOW_BRAKE_BEAM);
+	CanLight obj_high_reverse_beam(Outputs::LIGHT_HIGH_REVERSE_BEAM);
+	CanLight obj_left_indicator(Outputs::LIGHT_LEFT_INDICATOR);
+	CanLight obj_right_indicator(Outputs::LIGHT_RIGHT_INDICATOR);
+	CanLight obj_hazard_beam(Outputs::LIGHT_HAZARD_BEAM);
+	CanLight obj_custom_beam(Outputs::LIGHT_CUSTOM_BEAM);
+	//CANObject<uint8_t,  1> obj_led_control();			// Управление WS2812
 	
 	
 	void CAN_Enable()
@@ -55,16 +54,18 @@ namespace CANLib
 	{
 		can_rs.Init();
 
-		can_manager.AddObject(obj_block_info);
-		can_manager.AddObject(obj_block_cfg);
-		can_manager.AddObject(obj_side_beam);
-		can_manager.AddObject(obj_low_brake_beam);
-		can_manager.AddObject(obj_high_reverse_beam);
-		can_manager.AddObject(obj_left_indicator);
-		can_manager.AddObject(obj_right_indicator);
-		can_manager.AddObject(obj_hazard_beam);
-		can_manager.AddObject(obj_custom_beam);
-		//can_manager.AddObject(obj_led_control);
+		uint16_t CAN_BASE_ID = 0x01C0;
+
+		can_manager.AddObject(CAN_BASE_ID +  0, obj_block_info);
+		can_manager.AddObject(CAN_BASE_ID +  0, obj_block_cfg);
+		can_manager.AddObject(CAN_BASE_ID +  4, obj_side_beam);
+		can_manager.AddObject(CAN_BASE_ID +  5, obj_low_brake_beam);
+		can_manager.AddObject(CAN_BASE_ID +  6, obj_high_reverse_beam);
+		can_manager.AddObject(CAN_BASE_ID +  7, obj_left_indicator);
+		can_manager.AddObject(CAN_BASE_ID +  8, obj_right_indicator);
+		can_manager.AddObject(CAN_BASE_ID +  9, obj_hazard_beam);
+		can_manager.AddObject(CAN_BASE_ID + 10, obj_custom_beam);
+		//can_manager.AddObject(CAN_BASE_ID + 11, obj_led_control);
 		
 		CAN_Enable();
 		
@@ -80,4 +81,4 @@ namespace CANLib
 	}
 }
 
-IBlockInfoSender &BlockInfoSender = CANLib::obj_block_info;
+ICanBlockInfo &ICanBlockInfoObj = CANLib::obj_block_info;
