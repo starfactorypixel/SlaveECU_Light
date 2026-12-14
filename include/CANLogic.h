@@ -57,7 +57,7 @@ namespace CANLib
 		uint16_t CAN_BASE_ID = 0x01C0;
 
 		can_manager.AddObject(CAN_BASE_ID +  0, obj_block_info);
-		can_manager.AddObject(CAN_BASE_ID +  0, obj_block_cfg);
+		can_manager.AddObject(CAN_BASE_ID +  1, obj_block_cfg);
 		can_manager.AddObject(CAN_BASE_ID +  4, obj_side_beam);
 		can_manager.AddObject(CAN_BASE_ID +  5, obj_low_brake_beam);
 		can_manager.AddObject(CAN_BASE_ID +  6, obj_high_reverse_beam);
